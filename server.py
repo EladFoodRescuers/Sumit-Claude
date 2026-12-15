@@ -20,7 +20,11 @@ import os
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import base64
+import re
+
 from mcp.server.fastmcp import FastMCP
+from mcp.types import BlobResourceContents, EmbeddedResource, TextContent
 from mcp.server.transport_security import TransportSecuritySettings
 
 from monday_client import BOARD_ID, MondayClient
@@ -237,6 +241,51 @@ def sumit_send_payment_request(
     except Exception as e:
         result["monday_errors"].append(f"updating 'מס׳ ד״ת' / 'נשלחה ללקוח.ה?' failed: {e}")
     return result
+
+
+def _pdf_result(filename: str, data: bytes, info: str) -> list:
+    return [
+        TextContent(type="text", text=f"{info} File: {filename} ({len(data)} bytes)."),
+        EmbeddedResource(
+            type="resource",
+            resource=BlobResourceContents(
+                uri=f"file:///{filename}", mimeType="application/pdf",
+                blob=base64.b64encode(data).decode("ascii"),
+            ),
+        ),
+    ]
+
+
+@mcp.tool()
+def sumit_get_document_pdf(document_number: int, days_back: int = 1500) -> list:
+    """Get the PDF of an existing SUMIT document (e.g. payment request no. 1142) by
+    its document number, as a file, so it can be attached to an e-mail draft. Read-only.
+    If several documents share the number (different types), the payment request (type 13)
+    is preferred."""
+    docs = [norm_doc(d) for d in
+            sumit().list_documents(today_il() - timedelta(days=days_back), today_il())]
+    hits = [d for d in docs if str(d["number"]) == str(document_number)]
+    if not hits:
+        raise ValueError(f"No SUMIT document number {document_number} in the last {days_back} days")
+    hits.sort(key=lambda d: str(d["type"]) != "13")
+    doc = hits[0]
+    data = sumit().get_pdf(int(doc["document_id"]))
+    return _pdf_result(f"{document_number}.pdf", data,
+                       f"SUMIT document {document_number} (type {doc['type']}, "
+                       f"{doc['customer_name']}, {doc['total']}, {doc['date']}).")
+
+
+@mcp.tool()
+def monday_get_file(asset_id_or_url: str) -> list:
+    """Download a file stored in monday (for example the payment-request PDF in the
+    file column of 'לידים ואירועים' or of the collection board), as a file that can be
+    attached to an e-mail draft. Pass the asset id or the file's monday URL
+    (.../resources/<asset id>/<name>). Read-only."""
+    m = re.search(r"resources/(\d+)", asset_id_or_url) or re.fullmatch(r"\s*(\d+)\s*", asset_id_or_url)
+    if not m:
+        raise ValueError("Pass a monday asset id or a monday file URL")
+    name, data = monday().get_asset_file(int(m.group(1)))
+    return _pdf_result(name, data, f"monday file {m.group(1)}.")
 
 
 if __name__ == "__main__":

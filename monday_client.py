@@ -87,3 +87,16 @@ class MondayClient:
         r.raise_for_status()
         if r.json().get("errors"):
             raise MondayError(str(r.json()["errors"]))
+
+
+    def get_asset_file(self, asset_id: int) -> tuple[str, bytes]:
+        """Download a file stored in monday (an asset), e.g. a payment-request PDF in a
+        file column. Read-only."""
+        q = "query ($ids: [ID!]!) { assets(ids: $ids) { id name public_url } }"
+        assets = self._gql(q, {"ids": [asset_id]})["assets"]
+        if not assets or not assets[0].get("public_url"):
+            raise MondayError(f"monday file {asset_id} not found")
+        r = httpx.get(assets[0]["public_url"], timeout=60, follow_redirects=True)
+        r.raise_for_status()
+        return assets[0]["name"], r.content
+
