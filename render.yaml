@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free           # free instances sleep after ~15 min idle; the first call then takes up to a minute
     region: frankfurt
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python test_payment_button.py
     startCommand: python server.py
     envVars:
       - key: PYTHON_VERSION
