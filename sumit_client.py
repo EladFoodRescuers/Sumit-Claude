@@ -35,6 +35,11 @@ BILLED_TYPES = [
 
 PAGE = 1000  # SUMIT's maximum page size
 
+# Checkbox on every SUMIT document: "the PDF gets a credit-card button". Documents made in
+# SUMIT's own screens get it from the company default; documents made by the API do not.
+PDF_PAY_BUTTON = "פתיחת האפשרות לתשלום על המסמך"  # property 590540037
+PDF_PAY_LINK = b"pay.sumit.co.il"                  # the button's link inside the PDF
+
 
 class SumitError(RuntimeError):
     pass
@@ -117,6 +122,7 @@ class SumitClient:
                 "Type": PAYMENT_REQUEST_TYPE,
                 "Date": doc_date.isoformat(),
                 "Customer": {"ID": customer_id},
+                "Properties": {PDF_PAY_BUTTON: True},  # credit-card button in the PDF: keep True
                 "Description": free_text,  # "טקסט חופשי שיופיע על המסמך"
                 "SendByEmail": {"EmailAddress": email, "Original": True,
                                 "SendAsPaymentRequest": True},  # credit-card button in the e-mail: keep True
