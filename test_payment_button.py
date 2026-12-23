@@ -31,4 +31,6 @@ assert details["Type"] == 13, "not a payment request"
 assert details["SendByEmail"]["EmailAddress"] == "a@b.co"
 assert details["SendByEmail"]["SendAsPaymentRequest"] is True, \
     "payment requests would be sent without the credit-card button"
+assert details["Properties"] == {"פתיחת האפשרות לתשלום על המסמך": True}, \
+    "the PDF would be sent without the credit-card button"
 print("OK: payment requests are sent as payment requests (credit-card button)")
