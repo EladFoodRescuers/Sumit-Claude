@@ -119,7 +119,7 @@ class SumitClient:
                 "Customer": {"ID": customer_id},
                 "Description": free_text,  # "טקסט חופשי שיופיע על המסמך"
                 "SendByEmail": {"EmailAddress": email, "Original": True,
-                                "SendAsPaymentRequest": False},
+                                "SendAsPaymentRequest": True},  # credit-card button in the e-mail: keep True
             },
             "Items": [{
                 "Item": {"ID": item_id},   # existing product only: never creates one
