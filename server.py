@@ -28,7 +28,7 @@ from mcp.types import BlobResourceContents, EmbeddedResource, TextContent
 from mcp.server.transport_security import TransportSecuritySettings
 
 from monday_client import BOARD_ID, MondayClient
-from sumit_client import SumitClient
+from sumit_client import SumitClient, PDF_PAY_LINK
 
 SECRET = os.environ.get("MCP_PATH_SECRET", "")
 if len(SECRET) < 24:
@@ -233,6 +233,10 @@ def sumit_send_payment_request(
 
     try:
         pdf = sumit().get_pdf(int(doc_id))
+        result["pdf_has_card_button"] = PDF_PAY_LINK in pdf
+        if PDF_PAY_LINK not in pdf:
+            result["warning"] = ("the PDF was sent WITHOUT the credit-card button: "
+                                 "tell the operator, do not send again")
         monday().attach_pdf(monday_item_id, f"{number or doc_id}.pdf", pdf)
     except Exception as e:  # document is already out: report, never retry the send
         result["monday_errors"].append(f"PDF upload failed: {e}")
