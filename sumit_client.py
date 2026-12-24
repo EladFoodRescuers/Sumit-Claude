@@ -125,7 +125,7 @@ class SumitClient:
                 "Properties": {PDF_PAY_BUTTON: True},  # credit-card button in the PDF: keep True
                 "Description": free_text,  # "טקסט חופשי שיופיע על המסמך"
                 "SendByEmail": {"EmailAddress": email, "Original": True,
-                                "SendAsPaymentRequest": True},  # credit-card button in the e-mail: keep True
+                                "SendAsPaymentRequest": False},  # keep False: subject with the document number; True uses another template
             },
             "Items": [{
                 "Item": {"ID": item_id},   # existing product only: never creates one

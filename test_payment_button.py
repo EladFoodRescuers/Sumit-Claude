@@ -1,5 +1,6 @@
-"""Guards the credit-card button: a payment request must be e-mailed with
-SendAsPaymentRequest=True, otherwise SUMIT sends it as a plain document.
+"""Guards how payment requests are sent: as SUMIT's regular document e-mail
+(SendAsPaymentRequest=False, so the subject holds the document number), with the
+credit-card button inside the PDF.
 Runs in the Render build (render.yaml), so a version that breaks this is not deployed.
 Talks to a fake SUMIT; issues nothing."""
 
@@ -29,8 +30,8 @@ assert len(sent) == 1
 details = sent[0]["Details"]
 assert details["Type"] == 13, "not a payment request"
 assert details["SendByEmail"]["EmailAddress"] == "a@b.co"
-assert details["SendByEmail"]["SendAsPaymentRequest"] is True, \
-    "payment requests would be sent without the credit-card button"
+assert details["SendByEmail"]["SendAsPaymentRequest"] is False, \
+    "the e-mail subject would lose the payment request number"
 assert details["Properties"] == {"פתיחת האפשרות לתשלום על המסמך": True}, \
     "the PDF would be sent without the credit-card button"
-print("OK: payment requests are sent as payment requests (credit-card button)")
+print("OK: regular document e-mail, credit-card button in the PDF")
